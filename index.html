@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘 뭐 먹지? Campus Lunch Helper</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff7ed;
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ffb86c, #ff7f50);
+      color: white;
+      text-align: center;
+      padding: 50px 20px;
+    }
+
+    header h1 {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 18px;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .box {
+      background: white;
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: #ff7f50;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+    }
+
+    button {
+      background: #ff7f50;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 10px 6px 0 0;
+    }
+
+    button:hover {
+      background: #ff6333;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      border: 2px solid #ffe0c2;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #ff7f50;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #fff0df;
+      color: #d85c2c;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin: 3px;
+    }
+
+    .reason {
+      background: #fff7ed;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>오늘 뭐 먹지?</h1>
+    <p>예산, 거리, 시간에 맞춰 오늘의 점심을 추천해드립니다.</p>
+  </header>
+
+  <main>
+    <section class="box">
+      <h2>점심 조건 선택하기</h2>
+
+      <div class="form-grid">
+        <div>
+          <label>예산</label>
+          <select id="budget">
+            <option value="all">상관없음</option>
+            <option value="7000">7,000원 이하</option>
+            <option value="10000">10,000원 이하</option>
+            <option value="15000">15,000원 이하</option>
+          </select>
+        </div>
+
+        <div>
+          <label>음식 종류</label>
+          <select id="type">
+            <option value="all">랜덤 추천</option>
+            <option value="한식">한식</option>
+            <option value="중식">중식</option>
+            <option value="일식">일식</option>
+            <option value="양식">양식</option>
+            <option value="분식">분식</option>
+            <option value="카페">카페 / 간단식</option>
+          </select>
+        </div>
+
+        <div>
+          <label>거리</label>
+          <select id="distance">
+            <option value="all">거리 상관없음</option>
+            <option value="5">도보 5분 이내</option>
+            <option value="10">도보 10분 이내</option>
+            <option value="15">도보 15분 이내</option>
+          </select>
+        </div>
+
+        <div>
+          <label>식사 가능 시간</label>
+          <select id="time">
+            <option value="all">시간 여유 있음</option>
+            <option value="20">20분 이내</option>
+            <option value="30">30분 이내</option>
+            <option value="60">1시간 이내</option>
+          </select>
+        </div>
+
+        <div>
+          <label>식사 방식</label>
+          <select id="style">
+            <option value="all">상관없음</option>
+            <option value="alone">혼자 먹기</option>
+            <option value="together">친구와 함께 먹기</option>
+            <option value="takeout">포장하기</option>
+          </select>
+        </div>
+
+        <div>
+          <label>매운맛 선호도</label>
+          <select id="spicy">
+            <option value="all">상관없음</option>
+            <option value="no">안 매운 음식</option>
+            <option value="mild">약간 매운 음식</option>
+            <option value="hot">매운 음식</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="recommendMenu()">추천받기</button>
+      <button onclick="randomMenu()">랜덤 추천</button>
+    </section>
+
+    <section class="box">
+      <h2>추천 결과</h2>
+      <p id="message">조건을 선택한 뒤 추천받기 버튼을 눌러보세요.</p>
+      <div id="results" class="result-grid"></div>
+    </section>
+
+    <section class="box">
+      <h2>즐겨찾기</h2>
+      <p>마음에 드는 메뉴를 저장해보세요.</p>
+      <div id="favorites" class="result-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    Campus Lunch Helper | 대학생 점심 메뉴 추천 웹사이트
+  </footer>
+
+  <script>
+    const menus = [
+      {
+        restaurant: "정문 김밥",
+        menu: "참치김밥",
+        price: 4500,
+        type: "분식",
+        distance: 4,
+        time: 15,
+        alone: true,
+        takeout: true,
+        spicy: "no"
+      },
+      {
+        restaurant: "학생식당",
+        menu: "제육덮밥",
+        price: 6500,
+        type: "한식",
+        distance: 5,
+        time: 20,
+        alone: true,
+        takeout: false,
+        spicy: "mild"
+      },
+      {
+        restaurant: "캠퍼스 라멘",
+        menu: "돈코츠 라멘",
+        price: 9000,
+        type: "일식",
+        distance: 8,
+        time: 30,
+        alone: true,
+        takeout: false,
+        spicy: "no"
+      },
+      {
+        restaurant: "오늘의 파스타",
+        menu: "토마토 파스타",
+        price: 12000,
+        type: "양식",
+        distance: 12,
+        time: 40,
+        alone: false,
+        takeout: true,
+        spicy: "no"
+      },
+      {
+        restaurant: "마라 캠퍼스",
+        menu: "마라탕",
+        price: 11000,
+        type: "중식",
+        distance: 10,
+        time: 45,
+        alone: false,
+        takeout: true,
+        spicy: "hot"
+      },
+      {
+        restaurant: "카페 모닝",
+        menu: "샌드위치 세트",
+        price: 8000,
+        type: "카페",
+        distance: 6,
+        time: 20,
+        alone: true,
+        takeout: true,
+        spicy: "no"
+      },
+      {
+        restaurant: "우동하우스",
+        menu: "가라아게 우동",
+        price: 8500,
+        type: "일식",
+        distance: 7,
+        time: 25,
+        alone: true,
+        takeout: false,
+        spicy: "no"
+      },
+      {
+        restaurant: "떡볶이 연구소",
+        menu: "로제떡볶이",
+        price: 9000,
+        type: "분식",
+        distance: 9,
+        time: 30,
+        alone: false,
+        takeout: true,
+        spicy: "mild"
+      }
+    ];
+
+    function recommendMenu() {
+      const budget = document.getElementById("budget").value;
+      const type = document.getElementById("type").value;
+      const distance = document.getElementById("distance").value;
+      const time = document.getElementById("time").value;
+      const style = document.getElementById("style").value;
+      const spicy = document.getElementById("spicy").value;
+
+      let filtered = menus.filter(item => {
+        let match = true;
+
+        if (budget !== "all" && item.price > Number(budget)) match = false;
+        if (type !== "all" && item.type !== type) match = false;
+        if (distance !== "all" && item.distance > Number(distance)) match = false;
+        if (time !== "all" && item.time > Number(time)) match = false;
+        if (style === "alone" && !item.alone) match = false;
+        if (style === "takeout" && !item.takeout) match = false;
+        if (spicy !== "all" && item.spicy !== spicy) match = false;
+
+        return match;
+      });
+
+      if (filtered.length === 0) {
+        document.getElementById("message").innerText =
+          "조건에 딱 맞는 메뉴가 부족합니다. 조건을 조금 완화해보세요.";
+        document.getElementById("results").innerHTML = "";
+        return;
+      }
+
+      filtered = filtered.sort(() => Math.random() - 0.5).slice(0, 3);
+      showResults(filtered);
+    }
+
+    function randomMenu() {
+      const randomList = menus.sort(() => Math.random() - 0.5).slice(0, 3);
+      showResults(randomList);
+    }
+
+    function showResults(list) {
+      document.getElementById("message").innerText =
+        "오늘의 추천 메뉴입니다!";
+
+      const results = document.getElementById("results");
+      results.innerHTML = "";
+
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <h3>${item.restaurant}</h3>
+          <p><strong>추천 메뉴:</strong> ${item.menu}</p>
+          <p><strong>가격:</strong> ${item.price.toLocaleString()}원</p>
+          <p><strong>거리:</strong> 도보 ${item.distance}분</p>
+          <p><strong>예상 식사 시간:</strong> ${item.time}분</p>
+          <span class="tag">${item.type}</span>
+          <span class="tag">${item.alone ? "혼밥 가능" : "친구와 함께 추천"}</span>
+          <span class="tag">${item.takeout ? "포장 가능" : "매장 식사 추천"}</span>
+          <div class="reason">
+            이 메뉴는 선택한 조건과 잘 맞고, 가격과 거리, 식사 시간을 함께 고려하여 추천되었습니다.
+          </div>
+          <button onclick="likeMenu()">좋아요</button>
+          <button onclick="dislikeMenu()">별로예요</button>
+          <button onclick='addFavorite(${JSON.stringify(item)})'>즐겨찾기</button>
+        `;
+
+        results.appendChild(card);
+      });
+    }
+
+    function likeMenu() {
+      alert("좋아요가 저장되었습니다!");
+    }
+
+    function dislikeMenu() {
+      alert("다음 추천에서 참고하겠습니다!");
+    }
+
+    function addFavorite(item) {
+      const favorites = document.getElementById("favorites");
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <h3>${item.restaurant}</h3>
+        <p><strong>메뉴:</strong> ${item.menu}</p>
+        <p><strong>가격:</strong> ${item.price.toLocaleString()}원</p>
+        <button onclick="this.parentElement.remove()">삭제</button>
+      `;
+
+      favorites.appendChild(card);
+    }
+  </script>
+</body>
+</html>
